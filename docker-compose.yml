@@ -1,0 +1,25 @@
+services:
+  unbound-exporter:
+    image: ghcr.io/itefix/prometheus-unbound-exporter:latest
+    build: .
+    restart: unless-stopped
+    # Host networking lets the exporter reach a control interface bound to 127.0.0.1
+    network_mode: host
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      UNBOUND_HOST: ${UNBOUND_HOST:-127.0.0.1}
+      UNBOUND_PORT: ${UNBOUND_PORT:-8953}
+      LISTEN_ADDRESS: ${LISTEN_ADDRESS:-0.0.0.0}
+      LISTEN_PORT: ${LISTEN_PORT:-9167}
+      METRICS_PREFIX: ${METRICS_PREFIX:-unbound}
+      TIMEOUT: ${TIMEOUT:-10}
+      # For "control-use-cert: yes", set all three and mount the files below
+      # UNBOUND_CA: /certs/unbound_server.pem
+      # UNBOUND_CERT: /certs/unbound_control.pem
+      # UNBOUND_KEY: /certs/unbound_control.key
+    # volumes:
+    #   - ./certs:/certs:ro
